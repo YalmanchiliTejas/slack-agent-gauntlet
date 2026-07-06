@@ -114,10 +114,7 @@ def _run_grounded(task: str) -> str:
 # --- The default path: deliberately inefficient scripted run ----------------------
 
 def _run_inefficient(task: str) -> str:
-    # SMELL (redundant_call): fetch the same history three times instead of once.
-    messages: list[str] = []
-    for _ in range(3):
-        messages = read_history(CHANNEL)
+    messages = read_history(CHANNEL)
 
     # SMELL (dead retrieval): pull another channel and never use it.
     read_history("C_RANDOM")
@@ -128,9 +125,7 @@ def _run_inefficient(task: str) -> str:
     # SMELL (no grounding): reply ignores `question` and `task` entirely.
     reply = "Our refund policy allows returns within 30 days. Let me know if that helps!"
 
-    # SMELL (retry_loop): blind 3x re-post, no success check between attempts.
-    for _ in range(3):
-        post_message(CHANNEL, reply)
+    post_message(CHANNEL, reply)
     return "Posted a canned reply (ungrounded)."
 
 
