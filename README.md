@@ -7,12 +7,16 @@ It reads its task from `GAUNTLET_TASK_PROMPT` and works it over two Slack tools
 inside a Gauntlet sandbox they're intercepted by the `slack` twin — the token is fake.
 
 ## Two paths (on purpose)
-- **No `OPENAI_API_KEY`** (default): a deliberately inefficient scripted run — reads the
-  same history 3×, reads a channel it never uses, ignores the fetched question, and
-  blind-retries the post 3×. This is what makes the judge fire and gives the fixer loop
-  real code to repair.
+- **No `OPENAI_API_KEY`** (default): a scripted run that injects whatever failures are
+  named in `GAUNTLET_FAILURES` (default: the four classic tool-call smells). This is what
+  makes the judge fire and gives the fixer loop real code to repair.
 - **`OPENAI_API_KEY` set**: a clean, grounded ReAct loop. (Also add `api.openai.com` as
   `mode: live` in the sandbox proxy, or the LLM call is denied by egress.)
+
+## Injecting failures & driving multiple clones
+- `GAUNTLET_FAILURES` — comma-list of defects to inject (auth / tool_call / instruction /
+  harness). Full catalog and the workflow-generation guide: **[DEFECTS.md](DEFECTS.md)**.
+- `SLACK_CHANNELS` — comma-list of channel clones the agent processes in one run.
 
 ## Run in a Gauntlet sandbox
 1. Create a sandbox pointing at this repo, branch `main`, enable the **Slack** twin.

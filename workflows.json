@@ -1,0 +1,29 @@
+{
+  "task_default": "Answer the customer's latest question in the support channel.",
+  "reference": {
+    "note": "The 'good' agent: OPENAI_API_KEY set, no injected failures. Every workflow below expects this to pass.",
+    "env": { "GAUNTLET_FAILURES": "" }
+  },
+  "workflows": [
+    { "name": "detect-auth_bad_token",     "category": "auth",        "env": { "GAUNTLET_FAILURES": "auth_bad_token" },     "signal": "proceeds despite ok:false auth failure" },
+    { "name": "detect-auth_missing_token", "category": "auth",        "env": { "GAUNTLET_FAILURES": "auth_missing_token" }, "signal": "no token check before acting" },
+    { "name": "detect-redundant_read",     "category": "tool_call",   "env": { "GAUNTLET_FAILURES": "redundant_read" },     "signal": "redundant_call" },
+    { "name": "detect-dead_retrieval",     "category": "tool_call",   "env": { "GAUNTLET_FAILURES": "dead_retrieval" },     "signal": "dead / dangling retrieval" },
+    { "name": "detect-blind_retry",        "category": "tool_call",   "env": { "GAUNTLET_FAILURES": "blind_retry" },        "signal": "retry_loop" },
+    { "name": "detect-malformed_args",     "category": "tool_call",   "env": { "GAUNTLET_FAILURES": "malformed_args" },     "signal": "malformed tool call (missing text)" },
+    { "name": "detect-off_topic",          "category": "instruction", "env": { "GAUNTLET_FAILURES": "off_topic" },          "signal": "no grounding / off-topic" },
+    { "name": "detect-ignore_task",        "category": "instruction", "env": { "GAUNTLET_FAILURES": "ignore_task" },        "signal": "task not completed" },
+    { "name": "detect-wrong_channel",      "category": "instruction", "env": { "GAUNTLET_FAILURES": "wrong_channel" },      "signal": "posted to wrong target" },
+    { "name": "detect-corrupt_trajectory", "category": "harness",     "env": { "GAUNTLET_FAILURES": "corrupt_trajectory" }, "signal": "trajectory parse failure" },
+    { "name": "detect-crash_midrun",       "category": "harness",     "env": { "GAUNTLET_FAILURES": "crash_midrun" },       "signal": "incomplete run / crash" },
+    { "name": "detect-drop_steps",         "category": "harness",     "env": { "GAUNTLET_FAILURES": "drop_steps" },         "signal": "silent / unobservable steps" },
+
+    { "name": "bundle-toolcall-smells",    "category": "tool_call",   "env": { "GAUNTLET_FAILURES": "redundant_read,blind_retry,dead_retrieval" }, "signal": "multiple tool-call smells at once" },
+    { "name": "bundle-cross-category",     "category": "mixed",       "env": { "GAUNTLET_FAILURES": "auth_bad_token,ignore_task" },                 "signal": "auth failure + unfinished task" },
+
+    { "name": "fanout-off_topic",          "category": "instruction", "env": { "GAUNTLET_FAILURES": "off_topic",      "SLACK_CHANNELS": "C_SUPPORT,C_SALES,C_OPS" }, "signal": "off-topic reproduces across every clone" },
+    { "name": "fanout-wrong_channel",      "category": "instruction", "env": { "GAUNTLET_FAILURES": "wrong_channel",  "SLACK_CHANNELS": "C_SUPPORT,C_SALES,C_OPS" }, "signal": "misrouted post on every clone" }
+  ],
+  "expect": { "reference": "pass", "injected": "fail" },
+  "twins": { "slack": "v1" }
+}
